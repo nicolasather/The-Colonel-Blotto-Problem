@@ -1,0 +1,21 @@
+{
+  "name": "the-colonel-blotto-problem",
+  "version": "1.0.0",
+  "description": "Multiplayer Colonel Blotto variant web game — TypeScript + Node.js, pure built-in engine, polling REST server, pixel UI.",
+  "main": "dist/server/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/server/server.js",
+    "dev": "tsc -p tsconfig.json && node dist/server/server.js",
+    "test": "npm run build && node --test dist/"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "keywords": ["blotto", "game", "strategy", "multiplayer"],
+  "author": "",
+  "license": "MIT"
+}
