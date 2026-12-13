@@ -71,7 +71,7 @@ Server log ra URL + gợi ý LAN khi khởi động.
 ## Cách chơi đa người chơi (cùng một máy / qua Wi-Fi)
 
 1. Mở `http://localhost:3000` (hoặc IP máy chủ trong LAN, cổng 3000).
-2. **Host:** nhập tên, chọn số người chơi (2–6), số quân mỗi người, chọn preset tường thành hoặc nhập danh sách điểm cách bằng dấu phẩy, nhấn **Tạo phòng**. Lấy mã phòng 4 ký tự.
+2. **Host:** nhập tên, chọn số người chơi (2–6), số quân mỗi người, chọn preset tường thành hoặc nhập danh sách điểm cách bằng dấu phẩy, nhấn **Tạo phòng**. Lấy mã phòng 6 ký tự.
 3. Các người chơi khác mở cùng trang (tab mới / ẩn danh / máy khác trong cùng Wi-Fi), nhập mã phòng + tên, nhấn **Tham gia**.
 4. Host nhấn **Bắt đầu** khi có ít nhất 2 người tham gia.
 5. Mỗi lượt: nhập số quân (1–số còn lại), nhấn **Gửi**. Có thể đổi nước đi trước khi tất cả người còn quân khóa lượt.

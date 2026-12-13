@@ -394,7 +394,7 @@
     var head, body;
     if (winners.length === 1) {
       head = 'Thành #' + (lr.castleIndex + 1) + ' thuộc về ' + names[0];
-      body = names[0] + ' nhận đủ <strong>' + escapeHtml(value) + ' điểm</strong> và ' +
+      body = escapeHtml(names[0]) + ' nhận đủ <strong>' + escapeHtml(value) + ' điểm</strong> và ' +
         '<strong>giữ lại ' + escapeHtml(lr.maxTroops) + ' lính</strong>. ' +
         'Những người còn lại nhận 0 điểm và mất toàn bộ lính đã gửi.';
     } else if (isTie) {
@@ -402,7 +402,7 @@
         ? lr.pointsAwarded[winners[0]]
         : Math.floor(value / winners.length);
       head = 'Hòa ở thành #' + (lr.castleIndex + 1) + '!';
-      body = names.join(', ') + ' cùng gửi <strong>' + escapeHtml(lr.maxTroops) + ' lính</strong>, ' +
+      body = escapeHtml(names.join(', ')) + ' cùng gửi <strong>' + escapeHtml(lr.maxTroops) + ' lính</strong>, ' +
         'mỗi người nhận <strong>' + escapeHtml(each) + ' điểm</strong> (chia ' + escapeHtml(value) +
         ' cho ' + winners.length + ' người) và <strong>mất toàn bộ ' + escapeHtml(lr.maxTroops) + ' lính</strong>. ' +
         'Phần lẻ của phép chia bị bỏ.';
@@ -516,8 +516,8 @@
         '</form>' +
         '<form class="panel form-card" id="join-form">' +
           '<h2>Vào phòng có sẵn</h2>' +
-          '<div class="field"><label class="field-label" for="join-code">Mã phòng (4 chữ)</label>' +
-          '<input type="text" id="join-code" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase" required></div>' +
+          '<div class="field"><label class="field-label" for="join-code">Mã phòng (6 chữ)</label>' +
+          '<input type="text" id="join-code" maxlength="6" placeholder="ABCDEF" autocomplete="off" style="text-transform:uppercase" required></div>' +
           '<div class="field"><label class="field-label" for="join-name">Tên của bạn</label>' +
           '<input type="text" id="join-name" maxlength="24" placeholder="Ví dụ: Tướng Sally" autocomplete="off" required></div>' +
           '<button type="submit" class="btn sage-btn">Vào phòng</button>' +
@@ -780,10 +780,10 @@
   function onCreateRoom(ev) {
     ev.preventDefault();
     var form = ev.target;
-    var name = form.name.value.trim();
+    var name = form.elements['create-name'].value.trim();
     if (!name) { ui.lastError = 'Hãy nhập tên của bạn.'; renderLanding(); return; }
-    var playerCount = clampInt(form.slots.value, 2, 6);
-    var soldiers = Math.round(Number(form.soldiers.value));
+    var playerCount = clampInt(form.elements['create-slots'].value, 2, 6);
+    var soldiers = Math.round(Number(form.elements['create-soldiers'].value));
     if (!isFinite(soldiers) || soldiers < 1) {
       ui.lastError = 'Số lính mỗi người phải là số nguyên ≥ 1.'; renderLanding(); return;
     }
@@ -817,8 +817,8 @@
   function onJoinRoom(ev) {
     ev.preventDefault();
     var form = ev.target;
-    var code = form.code.value.trim().toUpperCase();
-    var name = form.name.value.trim();
+    var code = form.elements['join-code'].value.trim().toUpperCase();
+    var name = form.elements['join-name'].value.trim();
     if (!code) { ui.lastError = 'Hãy nhập mã phòng.'; renderLanding(); return; }
     if (!name) { ui.lastError = 'Hãy nhập tên của bạn.'; renderLanding(); return; }
     session.name = name;
@@ -927,7 +927,7 @@
         syncTroopInputs(v);
       }
     } else if (t.id === 'join-code') {
-      t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      t.value = t.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     }
   }
 

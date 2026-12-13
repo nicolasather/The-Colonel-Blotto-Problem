@@ -3,6 +3,7 @@ import type {
   GameConfig,
   GameState,
   PlayerView,
+  RoundResult,
 } from '../shared/types';
 import {
   allActiveSubmitted,
@@ -31,9 +32,9 @@ export interface CreateRoomInput extends GameConfig {
 }
 
 interface PlayerSlot {
-  /** Id handed out at join time; stable for the whole lobby phase. */
+  /** Id handed out at join time; stable and externally visible everywhere. */
   lobbyId: string;
-  /** Engine-assigned id once the game starts (may equal lobbyId). */
+  /** Engine-assigned id once the game starts (internal translation only). */
   enginePlayerId: string | null;
   name: string;
   token: string;
@@ -60,10 +61,17 @@ export interface RoomResult {
   state: PlayerView;
 }
 
-/** Letters only, excluding I and O so codes are unambiguous when read aloud. */
+/**
+ * Letters only, excluding I and O so codes are unambiguous when read aloud.
+ * 6 chars from a 24-letter alphabet: 24^6 = 191M+ codes (~27.5 bits),
+ * making brute-force room enumeration impractical for a casual game server.
+ * MUST stay in sync with the client room-code input limit in public/app.js.
+ */
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-const CODE_LENGTH = 4;
+const CODE_LENGTH = 6;
 const MAX_NAME_LENGTH = 24;
+/** Characters that enable HTML/attribute injection in player names. */
+const FORBIDDEN_NAME_CHARS = /[<>&"']/;
 
 function generateRoomCode(rng: (n: number) => number): string {
   let code = '';
@@ -84,6 +92,9 @@ function validateName(raw: unknown, field: string): string {
   const name = raw.trim();
   if (name.length > MAX_NAME_LENGTH) {
     throw new HttpError(400, `${field} must be at most ${MAX_NAME_LENGTH} characters`);
+  }
+  if (FORBIDDEN_NAME_CHARS.test(name)) {
+    throw new HttpError(400, `${field} must not contain < > & " or '`);
   }
   return name;
 }
@@ -136,7 +147,8 @@ function sanitizeConfig(raw: unknown): GameConfig {
   return config;
 }
 
-function canonicalId(slot: PlayerSlot): string {
+/** Engine-side id for a slot (falls back to the lobby id before start). */
+function engineIdOf(slot: PlayerSlot): string {
   return slot.enginePlayerId ?? slot.lobbyId;
 }
 
@@ -146,9 +158,14 @@ function canonicalId(slot: PlayerSlot): string {
  * The lobby (player list, names, tokens) is owned here; the pure engine
  * (src/engine/blotto) owns round rules and per-player view filtering.
  * When the host starts a room, lobby slots are mapped (in join order)
- * onto engine players created from the same names. Clients may keep
- * using their lobby id afterwards — it is accepted as an alias for the
- * engine id via findSlot.
+ * onto engine players created from the same names.
+ *
+ * Id policy: clients only ever see lobby ids (p1, p2, ...), issued at
+ * join time. Engine ids stay internal; every PlayerView is translated
+ * back to lobby ids at this boundary so the two id spaces can never
+ * diverge from the client's point of view (players[], you,
+ * previousSubmissions, lastRound, standings, winners all use lobby ids,
+ * consistently).
  */
 export class RoomManager {
   private readonly rooms = new Map<string, Room>();
@@ -245,7 +262,7 @@ export class RoomManager {
     if (!Number.isInteger(troops)) {
       throw new HttpError(400, 'troops must be an integer');
     }
-    const engineId = canonicalId(slot);
+    const engineId = engineIdOf(slot);
     const verdict = canSubmit(room.game, engineId, troops);
     if (!verdict.ok) {
       throw new HttpError(400, verdict.error);
@@ -335,9 +352,59 @@ export class RoomManager {
     return slot;
   }
 
+  /** Engine id -> lobby id (falls back to the engine id if unmapped). */
+  private toLobbyId(room: Room, engineId: string): string {
+    const slot = room.slots.find((s) => s.enginePlayerId === engineId);
+    return slot ? slot.lobbyId : engineId;
+  }
+
+  private remapRecord(
+    room: Room,
+    record: Record<string, number> | null | undefined,
+  ): Record<string, number> | null {
+    if (record === null || record === undefined) return null;
+    const out: Record<string, number> = {};
+    for (const [engineId, value] of Object.entries(record)) {
+      out[this.toLobbyId(room, engineId)] = value;
+    }
+    return out;
+  }
+
+  private remapRound(room: Room, round: RoundResult | null): RoundResult | null {
+    if (round === null) return null;
+    return {
+      ...round,
+      submissions: this.remapRecord(room, round.submissions) ?? {},
+      coWinners: (round.coWinners ?? []).map((id) => this.toLobbyId(room, id)),
+      pointsAwarded: this.remapRecord(room, round.pointsAwarded) ?? {},
+      deductions: this.remapRecord(room, round.deductions) ?? {},
+    };
+  }
+
+  /**
+   * Builds the engine's per-player view for the viewer (or the public
+   * viewer when null) and translates every engine id in it back to the
+   * lobby id the client was issued at join time.
+   */
   private gameView(room: Room, viewer: PlayerSlot | null): PlayerView {
     const game = room.game as GameState;
-    return buildPlayerView(game, viewer ? canonicalId(viewer) : null, room.code);
+    const view = buildPlayerView(game, viewer ? engineIdOf(viewer) : null, room.code);
+    return {
+      ...view,
+      players: view.players.map((p) => ({ ...p, id: this.toLobbyId(room, p.id) })),
+      you: view.you
+        ? { ...view.you, playerId: this.toLobbyId(room, view.you.playerId) }
+        : null,
+      previousSubmissions: this.remapRecord(room, view.previousSubmissions),
+      lastRound: this.remapRound(room, view.lastRound),
+      standings: view.standings
+        ? view.standings.map((s) => ({
+            ...s,
+            playerId: this.toLobbyId(room, s.playerId),
+          }))
+        : null,
+      winners: (view.winners ?? []).map((id) => this.toLobbyId(room, id)),
+    };
   }
 
   private lobbyView(room: Room, viewer: PlayerSlot | null): PlayerView {
@@ -353,7 +420,7 @@ export class RoomManager {
       castleIndex: 0,
       currentCastleValue: config.castleValues[0] ?? null,
       players: room.slots.map((s) => ({
-        id: canonicalId(s),
+        id: s.lobbyId,
         name: s.name,
         soldiers: config.soldiersPerPlayer,
         score: 0,
@@ -362,7 +429,7 @@ export class RoomManager {
       })),
       you: viewer
         ? {
-            playerId: canonicalId(viewer),
+            playerId: viewer.lobbyId,
             soldiers: config.soldiersPerPlayer,
             score: 0,
           }

@@ -23,6 +23,8 @@ before(async () => {
 });
 
 after(async () => {
+  server.closeIdleConnections?.();
+  server.closeAllConnections?.();
   await new Promise<void>((resolve) => {
     server.close(() => resolve());
   });
@@ -87,7 +89,7 @@ test('health endpoint responds ok', async () => {
 test('room flow: create, join, start, then visibility rules hold', async () => {
   const { code, host, guest } = await startedRoom();
 
-  assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/);
+  assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/);
   assert.equal(typeof host.token, 'string');
   assert.equal(typeof guest.token, 'string');
   assert.notEqual(host.playerId, guest.playerId);
@@ -218,7 +220,7 @@ test('bad credentials and unknown rooms are rejected', async () => {
   const wrongToken = await api('GET', `/api/rooms/${code}/state?playerId=p1&token=nope`);
   assert.equal(wrongToken.status, 401);
 
-  const missingRoom = await api('GET', '/api/rooms/ZZZZ/state');
+  const missingRoom = await api('GET', '/api/rooms/ZZZZZZ/state');
   assert.equal(missingRoom.status, 404);
 
   const badConfig = await api('POST', '/api/rooms', {
@@ -229,6 +231,103 @@ test('bad credentials and unknown rooms are rejected', async () => {
   });
   assert.equal(badConfig.status, 400);
   assert.equal(typeof badConfig.body.error, 'string');
+});
+
+test('player names with HTML metacharacters are rejected (XSS defense-in-depth)', async () => {
+  const evilHost = await api('POST', '/api/rooms', createConfig({ hostName: '<svg onload=alert(1)>' }));
+  assert.equal(evilHost.status, 400);
+  assert.match(evilHost.body.error, /must not contain/i);
+
+  const created = await api('POST', '/api/rooms', createConfig());
+  assert.equal(created.status, 201, created.raw);
+  const code = created.body.roomCode as string;
+
+  const evilJoin = await api('POST', `/api/rooms/${code}/join`, { playerName: '<b>x</b>' });
+  assert.equal(evilJoin.status, 400);
+  assert.match(evilJoin.body.error, /must not contain/i);
+
+  const quoteJoin = await api('POST', `/api/rooms/${code}/join`, { playerName: 'A"B' });
+  assert.equal(quoteJoin.status, 400);
+});
+
+test('re-submit before lock overwrites, public view leaks nothing, lobby flow guards hold', async () => {
+  const { code, host, guest } = await startedRoom();
+
+  // Host changes their mind before the round locks: last value wins.
+  const first = await api('POST', `/api/rooms/${code}/submit`, {
+    playerId: host.playerId,
+    token: host.token,
+    troops: 42,
+  });
+  assert.equal(first.status, 200, first.raw);
+  const changed = await api('POST', `/api/rooms/${code}/submit`, {
+    playerId: host.playerId,
+    token: host.token,
+    troops: 44,
+  });
+  assert.equal(changed.status, 200, changed.raw);
+
+  // Public (credential-less) view: submitted flag visible, troops hidden.
+  const pub = await api('GET', `/api/rooms/${code}/state`);
+  assert.equal(pub.status, 200, pub.raw);
+  assert.equal(pub.body.state.you, null);
+  assert.ok(!pub.raw.includes('44'), `public view leaked submission: ${pub.raw}`);
+
+  // Guest locks the round with 10 -> the overwritten 44 is what applied,
+  // and previousSubmissions (keyed by lobby ids) reports 44, not 42.
+  const resolved = await api('POST', `/api/rooms/${code}/submit`, {
+    playerId: guest.playerId,
+    token: guest.token,
+    troops: 10,
+  });
+  assert.equal(resolved.status, 200, resolved.raw);
+  assert.equal(resolved.body.state.lastRound.maxTroops, 44);
+  assert.equal(resolved.body.state.previousSubmissions[host.playerId], 44);
+
+  // Wrong-token submit is rejected with 401.
+  const badSubmit = await api('POST', `/api/rooms/${code}/submit`, {
+    playerId: guest.playerId,
+    token: 'wrong',
+    troops: 1,
+  });
+  assert.equal(badSubmit.status, 401);
+});
+
+test('lobby guards: host-only start, min 2 players, full room, join after start', async () => {
+  const created = await api('POST', '/api/rooms', createConfig({ playerCount: 2 }));
+  assert.equal(created.status, 201, created.raw);
+  const code = created.body.roomCode as string;
+  const host = created.body;
+
+  // Cannot start alone.
+  const solo = await api('POST', `/api/rooms/${code}/start`, {
+    playerId: host.playerId,
+    token: host.token,
+  });
+  assert.equal(solo.status, 400);
+
+  const joined = await api('POST', `/api/rooms/${code}/join`, { playerName: 'Binh' });
+  assert.equal(joined.status, 200, joined.raw);
+
+  // Non-host cannot start.
+  const nonHostStart = await api('POST', `/api/rooms/${code}/start`, {
+    playerId: joined.body.playerId,
+    token: joined.body.token,
+  });
+  assert.equal(nonHostStart.status, 403);
+
+  // Room is full (2 slots).
+  const third = await api('POST', `/api/rooms/${code}/join`, { playerName: 'Cuong' });
+  assert.equal(third.status, 409);
+
+  // Host starts; afterwards joining is closed.
+  const started = await api('POST', `/api/rooms/${code}/start`, {
+    playerId: host.playerId,
+    token: host.token,
+  });
+  assert.equal(started.status, 200, started.raw);
+  const lateJoin = await api('POST', `/api/rooms/${code}/join`, { playerName: 'Cuong' });
+  assert.equal(lateJoin.status, 409);
 });
 
 test('static index is served at /', async () => {

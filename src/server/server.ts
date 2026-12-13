@@ -7,6 +7,52 @@ import { RoomManager, HttpError } from './room-manager';
 /** Guards against oversized request bodies (1 MB is far above any legit payload). */
 const MAX_BODY_BYTES = 1_000_000;
 
+/**
+ * Per-IP sliding-window rate limit on /api/ calls (defense in depth against
+ * room-code enumeration and join squatting). Generous enough for normal
+ * polling play (one state poll per ~800 ms per tab, plus bursts at round
+ * boundaries), tight enough to slow brute-force scans to a crawl.
+ */
+const RATE_LIMIT_REQUESTS = 120;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_TRACKED_IPS = 10_000;
+
+interface RateBucket {
+  timestamps: number[];
+}
+
+const rateBuckets = new Map<string, RateBucket>();
+
+function pruneRateBuckets(now: number): void {
+  for (const [ip, bucket] of rateBuckets) {
+    bucket.timestamps = bucket.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+    if (bucket.timestamps.length === 0) {
+      rateBuckets.delete(ip);
+    }
+  }
+}
+
+function rateLimitExceeded(ip: string): boolean {
+  const now = Date.now();
+  let bucket = rateBuckets.get(ip);
+  if (!bucket) {
+    if (rateBuckets.size >= RATE_LIMIT_MAX_TRACKED_IPS) {
+      pruneRateBuckets(now);
+      if (rateBuckets.size >= RATE_LIMIT_MAX_TRACKED_IPS) {
+        return false; // Fail open rather than dropping all new clients.
+      }
+    }
+    bucket = { timestamps: [] };
+    rateBuckets.set(ip, bucket);
+  }
+  bucket.timestamps = bucket.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+  if (bucket.timestamps.length >= RATE_LIMIT_REQUESTS) {
+    return true;
+  }
+  bucket.timestamps.push(now);
+  return false;
+}
+
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -77,7 +123,13 @@ async function serveStatic(
   // Decode %2F/%5C-style encoded separators before resolving, so a request
   // for "..%2Fsecret" stays confined to publicDir and is rejected as a 400
   // instead of being served.
-  const decoded = decodeURIComponent(relative);
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(relative);
+  } catch {
+    sendError(res, 400, 'invalid path');
+    return true;
+  }
   const safeRelative = normalize(decoded.replace(/[\\/]/g, '/')).replace(/^(\.\.\/)+/, '');
   const filePath = normalize(join(publicDir, safeRelative));
   if (!(filePath === publicDir || filePath.startsWith(publicDir + '/') || filePath.startsWith(publicDir + '\\'))) {
@@ -188,6 +240,11 @@ export function createServer(): Server {
         const pathname = url.pathname;
 
         if (pathname.startsWith('/api/')) {
+          const clientIp = req.socket.remoteAddress ?? 'unknown';
+          if (rateLimitExceeded(clientIp)) {
+            sendError(res, 429, 'too many requests');
+            return;
+          }
           const handled = await handleApi(req, res, pathname, url, rooms);
           if (!handled) {
             sendError(res, 404, 'not found');

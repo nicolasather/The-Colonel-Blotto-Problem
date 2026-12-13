@@ -1,0 +1,37 @@
+﻿
+> the-colonel-blotto-problem@1.0.0 test
+> npm run build && node --test "dist/**/*.test.js"
+
+
+> the-colonel-blotto-problem@1.0.0 build
+> tsc -p tsconfig.json
+
+✔ validateConfig accepts a normal config and rejects bad ones (1.0099ms)
+✔ createGame initializes players, castle index and clears memory (0.3046ms)
+✔ canSubmit enforces integer, minimum 1 and own soldier limit (0.9427ms)
+✔ sole winner takes full points and keeps all troops; loser spends theirs (0.3293ms)
+✔ engine functions never mutate their input state (0.108ms)
+✔ re-submitting before the round locks overwrites the previous choice (0.0662ms)
+✔ tie at the top splits floor(a/c) points and both sides lose their troops (0.0874ms)
+✔ tie at the top awards floor(a/c) to each co-leader only (0.1128ms)
+✔ three-way tie at the top awards floor(a/3) to each co-leader (0.0967ms)
+✔ a broke player sits out later rounds while the game continues (0.1896ms)
+✔ game ends early when every player is broke, with remaining castles unplayed (0.1084ms)
+✔ buildPlayerView never leaks current submissions, only the previous round (0.2378ms)
+✔ ended view reports standings and all tied top scorers as winners (5.6481ms)
+✔ health endpoint responds ok (27.7657ms)
+✔ room flow: create, join, start, then visibility rules hold (26.6856ms)
+✔ full game ends and reports standings and winners (24.2877ms)
+✔ bad credentials and unknown rooms are rejected (5.3752ms)
+✔ player names with HTML metacharacters are rejected (XSS defense-in-depth) (5.3724ms)
+✔ re-submit before lock overwrites, public view leaks nothing, lobby flow guards hold (10.08ms)
+✔ lobby guards: host-only start, min 2 players, full room, join after start (10.1734ms)
+✔ static index is served at / (3.4093ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 325.0778

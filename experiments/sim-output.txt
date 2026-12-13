@@ -1,0 +1,258 @@
+﻿
+=== k=2 A(mixed) ===
+  ok: k=2 A(mixed): starts playing at castle 0
+  ok: k=2 A(mixed): round1 previousSubmissions null
+  ok: k=2 A(mixed) r1: previousSubmissions null
+  leak-probe r1: first submit (p1=1) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed) r2: previousSubmissions == prior round map
+  leak-probe r2: first submit (p1=1) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed) r3: previousSubmissions == prior round map
+  leak-probe r3: first submit (p1=28) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r3: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed) r4: previousSubmissions == prior round map
+  leak-probe r4: first submit (p1=1) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r4: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed) r5: previousSubmissions == prior round map
+  leak-probe r5: first submit (p1=1) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r5: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed) r6: previousSubmissions == prior round map
+  leak-probe r6: first submit (p1=26) hidden from 1 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=2 A(mixed) after r6: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 A(mixed): phase=ended at end
+  ok: k=2 A(mixed): standings sorted desc, winners = all at top score (35)
+  FINAL [k=2 A(mixed)] rounds=6 standings: P1:35pts/26sol P2:30pts/0sol | winners=P1
+
+=== k=2 LEAK(m=97,sentinel=41) ===
+  ok: k=2 LEAK(m=97,sentinel=41): sentinel submit accepted
+  ok: k=2 LEAK(m=97,sentinel=41): sentinel absent from p2 view (deep search)
+  ok: k=2 LEAK(m=97,sentinel=41): after resolution sentinel visible in lastRound.submissions for others
+  ok: k=2 LEAK(m=97,sentinel=41): round2 previousSubmissions == round1 map (incl. sentinel)
+  ok: k=2 LEAK(m=97,sentinel=41) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 LEAK(m=97,sentinel=41) tracker: sole max keeps 41 (soldiers=97)
+
+=== k=2 B(tie-split) ===
+  ok: k=2 B(tie-split) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 B(tie-split): tracker tied pair size 2
+  ok: k=2 B(tie-split): server coWinners size 2
+  ok: k=2 B(tie-split): floor(7/2)=3 sanity
+  ok: k=2 B(tie-split): tied p1 score=3 soldiers=30 (got 3/30)
+  ok: k=2 B(tie-split): tied p2 score=3 soldiers=30 (got 3/30)
+  ok: k=2 B(tie-split) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 B(tie-split): sole winner KEEPS troops (soldiers 30 before/after, got 30)
+  ok: k=2 B(tie-split): sole winner score 13 == tracker 13
+  ok: k=2 B(tie-split): ended after all castles resolved
+  ok: k=2 B(tie-split): standings sorted desc, winners = all at top score (13)
+  FINAL [k=2 B(tie-split)] standings: T2:13pts/30sol T1:3pts/29sol
+
+=== k=2 C(all-in-bust) ===
+  ok: k=2 C(all-in-bust) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=2 C(all-in-bust): phase=ended immediately after all-in tie
+  ok: k=2 C(all-in-bust): every player score=floor(5/2)=2 soldiers=0 (got p1:2/0 p2:2/0)
+  ok: k=2 C(all-in-bust): standings sorted desc, winners = all at top score (2)
+  ok: k=2 C(all-in-bust): post-end submit rejected 409 (got 409: {"error":"game is not in progress"})
+  FINAL [k=2 C(all-in-bust)] standings: B1:2pts/0sol B2:2pts/0sol
+
+=== k=3 A(mixed) ===
+  ok: k=3 A(mixed): starts playing at castle 0
+  ok: k=3 A(mixed): round1 previousSubmissions null
+  ok: k=3 A(mixed) r1: previousSubmissions null
+  leak-probe r1: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed) r2: previousSubmissions == prior round map
+  leak-probe r2: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed) r3: previousSubmissions == prior round map
+  leak-probe r3: first submit (p1=28) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r3: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed) r4: previousSubmissions == prior round map
+  leak-probe r4: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r4: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed) r5: previousSubmissions == prior round map
+  leak-probe r5: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r5: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed) r6: previousSubmissions == prior round map
+  leak-probe r6: first submit (p1=26) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=3 A(mixed) after r6: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 A(mixed): phase=ended at end
+  ok: k=3 A(mixed): standings sorted desc, winners = all at top score (35)
+  FINAL [k=3 A(mixed)] rounds=6 standings: P1:35pts/26sol P3:17pts/0sol P2:12pts/0sol | winners=P1
+
+=== k=3 LEAK(m=97,sentinel=41) ===
+  ok: k=3 LEAK(m=97,sentinel=41): sentinel submit accepted
+  ok: k=3 LEAK(m=97,sentinel=41): sentinel absent from p2 view (deep search)
+  ok: k=3 LEAK(m=97,sentinel=41): sentinel absent from p3 view (deep search)
+  ok: k=3 LEAK(m=97,sentinel=41): after resolution sentinel visible in lastRound.submissions for others
+  ok: k=3 LEAK(m=97,sentinel=41): round2 previousSubmissions == round1 map (incl. sentinel)
+  ok: k=3 LEAK(m=97,sentinel=41) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 LEAK(m=97,sentinel=41) tracker: sole max keeps 41 (soldiers=97)
+
+=== k=3 B(tie-split) ===
+  ok: k=3 B(tie-split) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 B(tie-split): tracker tied pair size 2
+  ok: k=3 B(tie-split): server coWinners size 2
+  ok: k=3 B(tie-split): floor(7/2)=3 sanity
+  ok: k=3 B(tie-split): tied p1 score=3 soldiers=30 (got 3/30)
+  ok: k=3 B(tie-split): tied p2 score=3 soldiers=30 (got 3/30)
+  ok: k=3 B(tie-split): loser p3 score=0 soldiers=45 (got 0/45)
+  ok: k=3 B(tie-split) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 B(tie-split): sole winner KEEPS troops (soldiers 30 before/after, got 30)
+  ok: k=3 B(tie-split): sole winner score 13 == tracker 13
+  ok: k=3 B(tie-split): ended after all castles resolved
+  ok: k=3 B(tie-split): standings sorted desc, winners = all at top score (13)
+  FINAL [k=3 B(tie-split)] standings: T2:13pts/30sol T1:3pts/29sol T3:0pts/44sol
+
+=== k=3 C(all-in-bust) ===
+  ok: k=3 C(all-in-bust) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=3 C(all-in-bust): phase=ended immediately after all-in tie
+  ok: k=3 C(all-in-bust): every player score=floor(5/3)=1 soldiers=0 (got p1:1/0 p2:1/0 p3:1/0)
+  ok: k=3 C(all-in-bust): standings sorted desc, winners = all at top score (1)
+  ok: k=3 C(all-in-bust): post-end submit rejected 409 (got 409: {"error":"game is not in progress"})
+  FINAL [k=3 C(all-in-bust)] standings: B1:1pts/0sol B2:1pts/0sol B3:1pts/0sol
+
+=== k=4 A(mixed) ===
+  ok: k=4 A(mixed): starts playing at castle 0
+  ok: k=4 A(mixed): round1 previousSubmissions null
+  ok: k=4 A(mixed) r1: previousSubmissions null
+  leak-probe r1: first submit (p1=1) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed) r2: previousSubmissions == prior round map
+  leak-probe r2: first submit (p1=1) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed) r3: previousSubmissions == prior round map
+  leak-probe r3: first submit (p1=28) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r3: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed) r4: previousSubmissions == prior round map
+  leak-probe r4: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r4: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed) r5: previousSubmissions == prior round map
+  leak-probe r5: first submit (p1=1) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r5: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed) r6: previousSubmissions == prior round map
+  leak-probe r6: first submit (p1=26) hidden from 2 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=4 A(mixed) after r6: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 A(mixed): phase=ended at end
+  ok: k=4 A(mixed): standings sorted desc, winners = all at top score (50)
+  FINAL [k=4 A(mixed)] rounds=6 standings: P4:50pts/28sol P1:15pts/0sol P2:0pts/0sol P3:0pts/0sol | winners=P4
+
+=== k=4 LEAK(m=97,sentinel=41) ===
+  ok: k=4 LEAK(m=97,sentinel=41): sentinel submit accepted
+  ok: k=4 LEAK(m=97,sentinel=41): sentinel absent from p2 view (deep search)
+  ok: k=4 LEAK(m=97,sentinel=41): sentinel absent from p3 view (deep search)
+  ok: k=4 LEAK(m=97,sentinel=41): sentinel absent from p4 view (deep search)
+  ok: k=4 LEAK(m=97,sentinel=41): after resolution sentinel visible in lastRound.submissions for others
+  ok: k=4 LEAK(m=97,sentinel=41): round2 previousSubmissions == round1 map (incl. sentinel)
+  ok: k=4 LEAK(m=97,sentinel=41) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 LEAK(m=97,sentinel=41) tracker: sole max keeps 41 (soldiers=97)
+
+=== k=4 B(tie-split) ===
+  ok: k=4 B(tie-split) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 B(tie-split): tracker tied pair size 2
+  ok: k=4 B(tie-split): server coWinners size 2
+  ok: k=4 B(tie-split): floor(7/2)=3 sanity
+  ok: k=4 B(tie-split): tied p1 score=3 soldiers=30 (got 3/30)
+  ok: k=4 B(tie-split): tied p2 score=3 soldiers=30 (got 3/30)
+  ok: k=4 B(tie-split): loser p3 score=0 soldiers=45 (got 0/45)
+  ok: k=4 B(tie-split): loser p4 score=0 soldiers=45 (got 0/45)
+  ok: k=4 B(tie-split) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 B(tie-split): sole winner KEEPS troops (soldiers 30 before/after, got 30)
+  ok: k=4 B(tie-split): sole winner score 13 == tracker 13
+  ok: k=4 B(tie-split): ended after all castles resolved
+  ok: k=4 B(tie-split): standings sorted desc, winners = all at top score (13)
+  FINAL [k=4 B(tie-split)] standings: T2:13pts/30sol T1:3pts/29sol T3:0pts/44sol T4:0pts/44sol
+
+=== k=4 C(all-in-bust) ===
+  ok: k=4 C(all-in-bust) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=4 C(all-in-bust): phase=ended immediately after all-in tie
+  ok: k=4 C(all-in-bust): every player score=floor(5/4)=1 soldiers=0 (got p1:1/0 p2:1/0 p3:1/0 p4:1/0)
+  ok: k=4 C(all-in-bust): standings sorted desc, winners = all at top score (1)
+  ok: k=4 C(all-in-bust): post-end submit rejected 409 (got 409: {"error":"game is not in progress"})
+  FINAL [k=4 C(all-in-bust)] standings: B1:1pts/0sol B2:1pts/0sol B3:1pts/0sol B4:1pts/0sol
+
+=== k=5 A(mixed) ===
+  ok: k=5 A(mixed): starts playing at castle 0
+  ok: k=5 A(mixed): round1 previousSubmissions null
+  ok: k=5 A(mixed) r1: previousSubmissions null
+  leak-probe r1: first submit (p1=1) hidden from 4 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed) r2: previousSubmissions == prior round map
+  leak-probe r2: first submit (p1=1) hidden from 4 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed) r3: previousSubmissions == prior round map
+  leak-probe r3: first submit (p1=28) hidden from 4 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r3: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed) r4: previousSubmissions == prior round map
+  leak-probe r4: first submit (p1=1) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r4: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed) r5: previousSubmissions == prior round map
+  leak-probe r5: first submit (p1=1) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r5: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed) r6: previousSubmissions == prior round map
+  leak-probe r6: first submit (p1=26) hidden from 3 others (prevSubs/lastRound unchanged, only submitted flag set)
+  ok: k=5 A(mixed) after r6: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 A(mixed): phase=ended at end
+  ok: k=5 A(mixed): standings sorted desc, winners = all at top score (35)
+  FINAL [k=5 A(mixed)] rounds=6 standings: P1:35pts/26sol P2:15pts/0sol P4:15pts/13sol P3:0pts/0sol P5:0pts/24sol | winners=P1
+
+=== k=5 LEAK(m=97,sentinel=41) ===
+  ok: k=5 LEAK(m=97,sentinel=41): sentinel submit accepted
+  ok: k=5 LEAK(m=97,sentinel=41): sentinel absent from p2 view (deep search)
+  ok: k=5 LEAK(m=97,sentinel=41): sentinel absent from p3 view (deep search)
+  ok: k=5 LEAK(m=97,sentinel=41): sentinel absent from p4 view (deep search)
+  ok: k=5 LEAK(m=97,sentinel=41): sentinel absent from p5 view (deep search)
+  ok: k=5 LEAK(m=97,sentinel=41): after resolution sentinel visible in lastRound.submissions for others
+  ok: k=5 LEAK(m=97,sentinel=41): round2 previousSubmissions == round1 map (incl. sentinel)
+  ok: k=5 LEAK(m=97,sentinel=41) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 LEAK(m=97,sentinel=41) tracker: sole max keeps 41 (soldiers=97)
+
+=== k=5 B(tie-split) ===
+  ok: k=5 B(tie-split) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 B(tie-split): tracker tied pair size 2
+  ok: k=5 B(tie-split): server coWinners size 2
+  ok: k=5 B(tie-split): floor(7/2)=3 sanity
+  ok: k=5 B(tie-split): tied p1 score=3 soldiers=30 (got 3/30)
+  ok: k=5 B(tie-split): tied p2 score=3 soldiers=30 (got 3/30)
+  ok: k=5 B(tie-split): loser p3 score=0 soldiers=45 (got 0/45)
+  ok: k=5 B(tie-split): loser p4 score=0 soldiers=45 (got 0/45)
+  ok: k=5 B(tie-split): loser p5 score=0 soldiers=45 (got 0/45)
+  ok: k=5 B(tie-split) after r2: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 B(tie-split): sole winner KEEPS troops (soldiers 30 before/after, got 30)
+  ok: k=5 B(tie-split): sole winner score 13 == tracker 13
+  ok: k=5 B(tie-split): ended after all castles resolved
+  ok: k=5 B(tie-split): standings sorted desc, winners = all at top score (13)
+  FINAL [k=5 B(tie-split)] standings: T2:13pts/30sol T1:3pts/29sol T3:0pts/44sol T4:0pts/44sol T5:0pts/44sol
+
+=== k=5 C(all-in-bust) ===
+  ok: k=5 C(all-in-bust) after r1: soldiers/scores/previousSubmissions/lastRound match independent tracker
+  ok: k=5 C(all-in-bust): phase=ended immediately after all-in tie
+  ok: k=5 C(all-in-bust): every player score=floor(5/5)=1 soldiers=0 (got p1:1/0 p2:1/0 p3:1/0 p4:1/0 p5:1/0)
+  ok: k=5 C(all-in-bust): standings sorted desc, winners = all at top score (1)
+  ok: k=5 C(all-in-bust): post-end submit rejected 409 (got 409: {"error":"game is not in progress"})
+  FINAL [k=5 C(all-in-bust)] standings: B1:1pts/0sol B2:1pts/0sol B3:1pts/0sol B4:1pts/0sol B5:1pts/0sol
+
+=== k=2 D(legality) ===
+  ok: k=2 D(legality): non-host start -> 403 (got 403: {"error":"only the host can start the game"})
+  ok: k=2 D(legality): host start -> 200 (got 200)
+  ok: k=2 D(legality): join after start -> 409 (got 409: {"error":"game already started"})
+  ok: k=2 D(legality): submit 0 -> 400 (got 400: {"error":"troops must be at least 1"})
+  ok: k=2 D(legality): submit soldiers+1=21 -> 400 (got 400: {"error":"troops cannot exceed the soldiers you have left"})
+  ok: k=2 D(legality): wrong token submit -> 401 (got 401: {"error":"invalid player credentials"})
+  ok: k=2 D(legality): legal submit after probes -> 200 (got 200)
+
+================ REPORT ================
+checks passed (assert ok count): 171
+failures (0):
+k=2: scenarios=[A mixed full game, LEAK sentinel m=97/41, B tie split, C all-in bust] invariantsPassed=true leakPassed=true
+  finalStandings(A): A: P1:35pts/26sol P2:30pts/0sol (winners P1), rounds=6
+  notes: A rounds=6; B/C/LEAK completed (see log)
+k=3: scenarios=[A mixed full game, LEAK sentinel m=97/41, B tie split, C all-in bust] invariantsPassed=true leakPassed=true
+  finalStandings(A): A: P1:35pts/26sol P3:17pts/0sol P2:12pts/0sol (winners P1), rounds=6
+  notes: A rounds=6; B/C/LEAK completed (see log)
+k=4: scenarios=[A mixed full game, LEAK sentinel m=97/41, B tie split, C all-in bust] invariantsPassed=true leakPassed=true
+  finalStandings(A): A: P4:50pts/28sol P1:15pts/0sol P2:0pts/0sol P3:0pts/0sol (winners P4), rounds=6
+  notes: A rounds=6; B/C/LEAK completed (see log)
+k=5: scenarios=[A mixed full game, LEAK sentinel m=97/41, B tie split, C all-in bust] invariantsPassed=true leakPassed=true
+  finalStandings(A): A: P1:35pts/26sol P2:15pts/0sol P4:15pts/13sol P3:0pts/0sol P5:0pts/24sol (winners P1), rounds=6
+  notes: A rounds=6; B/C/LEAK completed (see log)
+JSONSUMMARY:{"perPlayerCount":[{"k":2,"scenariosRun":["A mixed full game","LEAK sentinel m=97/41","B tie split","C all-in bust"],"finalStandings":"A: P1:35pts/26sol P2:30pts/0sol (winners P1), rounds=6","invariantsPassed":true,"leakChecksPassed":true,"notes":"A rounds=6; B/C/LEAK completed (see log)"},{"k":3,"scenariosRun":["A mixed full game","LEAK sentinel m=97/41","B tie split","C all-in bust"],"finalStandings":"A: P1:35pts/26sol P3:17pts/0sol P2:12pts/0sol (winners P1), rounds=6","invariantsPassed":true,"leakChecksPassed":true,"notes":"A rounds=6; B/C/LEAK completed (see log)"},{"k":4,"scenariosRun":["A mixed full game","LEAK sentinel m=97/41","B tie split","C all-in bust"],"finalStandings":"A: P4:50pts/28sol P1:15pts/0sol P2:0pts/0sol P3:0pts/0sol (winners P4), rounds=6","invariantsPassed":true,"leakChecksPassed":true,"notes":"A rounds=6; B/C/LEAK completed (see log)"},{"k":5,"scenariosRun":["A mixed full game","LEAK sentinel m=97/41","B tie split","C all-in bust"],"finalStandings":"A: P1:35pts/26sol P2:15pts/0sol P4:15pts/13sol P3:0pts/0sol P5:0pts/24sol (winners P1), rounds=6","invariantsPassed":true,"leakChecksPassed":true,"notes":"A rounds=6; B/C/LEAK completed (see log)"}],"failures":[],"checksPassed":171}
